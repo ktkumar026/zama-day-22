@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zama Creator Program — Quiz</title>
+  <meta name="description" content="Zama Creator Program — Interactive Quiz" />
+  <style>
+    :root{
+      --bg: #fff8e1; /* pale yellow */
+      --card: #fff; 
+      --accent: #ffca28; /* bright yellow */
+      --accent-2: #ff6f61; /* coral */
+      --accent-3: #7c4dff; /* purple */
+      --text: #222;
+      --muted: #6b6b6b;
+      --success: #43a047;
+      --danger: #e53935;
+      --glass: rgba(255,255,255,0.7);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{height:100%;margin:0;background:linear-gradient(120deg,var(--bg),#fffaf0 60%);color:var(--text)}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:36px}
+    .app{width:100%;max-width:980px;background:linear-gradient(180deg,var(--card),#fff);border-radius:14px;box-shadow:0 12px 30px rgba(50,50,93,0.08);overflow:hidden;border:1px solid rgba(0,0,0,0.04)}
+
+    header{display:flex;align-items:center;gap:16px;padding:20px 28px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#111}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{width:56px;height:56px;border-radius:12px;background:conic-gradient(from 180deg,#fff7e6,#ffd54a,#ff8a65,#7c4dff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+    .title{font-size:18px;font-weight:700}
+    .subtitle{font-size:12px;opacity:0.9}
+
+    main{display:flex;gap:24px;padding:28px}
+    .col-left{flex:1}
+    .col-right{width:320px}
+
+    .card{background:var(--card);border-radius:12px;padding:18px;border:1px solid rgba(0,0,0,0.04)}
+    .question{font-size:20px;font-weight:600;margin-bottom:12px}
+    .opts{display:grid;gap:10px}
+    .opt{padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);cursor:pointer;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.02));display:flex;align-items:center;gap:12px}
+    .opt:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,0.06)}
+    .opt.correct{border-color:var(--success);background:linear-gradient(180deg,rgba(67,160,71,0.06),transparent)}
+    .opt.wrong{border-color:var(--danger);background:linear-gradient(180deg,rgba(229,57,53,0.06),transparent)}
+
+    .controls{display:flex;gap:10px;align-items:center;margin-top:16px}
+    button{cursor:pointer;border:0;padding:10px 14px;border-radius:10px;font-weight:600}
+    .btn-primary{background:var(--accent-3);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+
+    .meta{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+    .progress{height:10px;background:linear-gradient(90deg,#ffe082,#ffd54a);border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,#ff6f61,#7c4dff)}
+
+    .result-big{font-size:36px;font-weight:800;display:flex;align-items:center;gap:12px}
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{padding:14px 18px;background:linear-gradient(90deg,rgba(0,0,0,0.02),transparent);display:flex;justify-content:space-between;align-items:center}
+
+    /* responsive */
+    @media (max-width:860px){main{flex-direction:column}.col-right{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="app" role="application" aria-label="Zama Creator Program Quiz">
+      <header>
+        <div class="logo">
+          <div class="mark">ZC</div>
+          <div>
+            <div class="title">Zama Creator Program</div>
+            <div class="subtitle">Confidential Protocol — Quick Quiz</div>
+          </div>
+        </div>
+        <div style="margin-left:auto;font-weight:700">Yellow • Colorful • Fresh ✨</div>
+      </header>
+
+      <main>
+        <div class="col-left">
+          <div class="card" id="quizCard">
+            <div class="question" id="question">Loading question…</div>
+            <div class="opts" id="opts"></div>
+
+            <div class="controls">
+              <button class="btn-primary" id="nextBtn">Next</button>
+              <button class="btn-ghost" id="restartBtn">Restart</button>
+              <div style="margin-left:auto;text-align:right">
+                <div class="meta">Question <strong id="qIndex">0</strong> of <strong id="qTotal">0</strong></div>
+                <div style="height:8px;margin-top:8px" class="progress" aria-hidden>
+                  <i id="progressBar" style="width:0%"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px" class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="small">Score</div>
+                <div class="result-big" id="score">0 / 10</div>
+              </div>
+              <div style="text-align:right">
+                <div class="small">Time</div>
+                <div id="timer">00:00</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <aside class="col-right">
+          <div class="card">
+            <h3 style="margin:0 0 8px 0">About this quiz</h3>
+            <p class="small">10 questions derived from the Zama Protocol litepaper. Select the answer and press Next. Answers will show immediately.</p>
+            <hr style="margin:12px 0;border:none;border-top:1px dashed rgba(0,0,0,0.06)" />
+            <div class="small">Theme: <strong>Yellow + Colorful</strong></div>
+            <div style="height:12px"></div>
+            <button class="btn-primary" id="shuffleBtn">Shuffle Questions</button>
+            <div style="height:12px"></div>
+            <button class="btn-ghost" id="showAnswersBtn">Show Correct Answers</button>
+          </div>
+
+          <div style="margin-top:16px" class="card" id="answerKeyCard">
+            <h4 style="margin:0 0 8px 0">Answer Key</h4>
+            <ol id="answerKey" class="small" style="padding-left:18px;margin:0"></ol>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        <div class="small">Project: <strong>Zama Creator Program</strong></div>
+        <div class="small">Built with ♥ — Quiz tool</div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Quiz data (10 questions from the litepaper)
+    const QUESTIONS = [
+      {
+        q: "What is the core cryptographic technology that the Zama Protocol uses to enable confidentiality of smart contract data?",
+        options: ["Zero-knowledge proofs","Multi-party computation (MPC)","Fully Homomorphic Encryption (FHE)","Trusted Execution Environments (TEEs)"],
+        answer: 2
+      },
+      {
+        q: "Which of the following is not one of the advantages claimed by Zama’s protocol over alternative confidentiality techniques?",
+        options: ["Decentralization","Composability","Native support for sidechains","Public verifiability"],
+        answer: 2
+      },
+      {
+        q: "How does the Zama Protocol avoid overburdening the host chain with heavy FHE computation?",
+        options: ["It uses on-chain sharding","It delegates FHE operations to external coprocessors via symbolic execution","It compresses FHE circuits into zero-knowledge proofs","It limits contract complexity"],
+        answer: 1
+      },
+      {
+        q: "What mechanism ensures that no single party can decrypt all data arbitrarily in the Zama Protocol?",
+        options: ["Use of trusted third parties","Threshold decryption via MPC key splitting","Homomorphic signature aggregation","Proof-of-stake slashing"],
+        answer: 1
+      },
+      {
+        q: "In Zama’s architecture, what is the role of the Gateway?",
+        options: ["To store encrypted state and run FHE operations","To orchestrate decryption requests, routing, and handle governance logic","To act as a decentralized exchange bridge","To validate zero-knowledge proofs only"],
+        answer: 1
+      },
+      {
+        q: "Which function is not charged as a protocol fee in the Zama model?",
+        options: ["Verification of ZK proofs (ZKPoKs)","Decrypting ciphertexts","Bridging ciphertexts across chains","Deployment of confidential dapps"],
+        answer: 0
+      },
+      {
+        q: "How are protocol fees in Zama denominated, and how do users pay them?",
+        options: ["Denominated in ZAMA only, always paid in ZAMA","Denominated in USD, paid in ZAMA via a price oracle","Denominated in ETH, paid in ETH","Denominated in any token the user chooses"],
+        answer: 1
+      },
+      {
+        q: "What is the consensus structure for operators in the Zama Protocol?",
+        options: ["Pure permissionless PoS with unlimited operators","Delegated Proof-of-Stake with a fixed set of 16 operators","Proof-of-Authority with centralized validators","Byzantium-style rotating committee with random selection"],
+        answer: 1
+      },
+      {
+        q: "Which of the following is a future improvement area mentioned in the litepaper?",
+        options: ["Eliminating all FHE use","Moving the Gateway to a TEE","ZK‑MPC to verify MPC contributions","Reducing the number of KMS nodes to 3"],
+        answer: 2
+      },
+      {
+        q: "What role does threshold decryption play in the Zama protocol security model?",
+        options: ["Prevents any single party from decrypting state","Speeds up FHE computation on-chain","Replaces the need for consensus","Makes smart contracts public by default"],
+        answer: 0
+      }
+    ];
+
+    let qOrder = [...Array(QUESTIONS.length).keys()];
+    let current = 0;
+    let score = 0;
+    let answered = Array(QUESTIONS.length).fill(false);
+    let startTime = Date.now();
+
+    const qTotalEl = document.getElementById('qTotal');
+    const qIndexEl = document.getElementById('qIndex');
+    const questionEl = document.getElementById('question');
+    const optsEl = document.getElementById('opts');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const scoreEl = document.getElementById('score');
+    const progressBar = document.getElementById('progressBar');
+    const timerEl = document.getElementById('timer');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const showAnswersBtn = document.getElementById('showAnswersBtn');
+    const answerKeyEl = document.getElementById('answerKey');
+
+    function renderAnswerKey(){
+      answerKeyEl.innerHTML = ''; 
+      QUESTIONS.forEach((qq,i)=>{
+        const li = document.createElement('li');
+        li.textContent = qq.options[qq.answer];
+        answerKeyEl.appendChild(li);
+      });
+    }
+
+    function start(){
+      qOrder = [...Array(QUESTIONS.length).keys()];
+      current = 0; score = 0; answered.fill(false);
+      startTime = Date.now();
+      qTotalEl.textContent = QUESTIONS.length;
+      renderQuestion();
+      updateScore();
+      renderAnswerKey();
+      updateProgress();
+      updateTimer();
+    }
+
+    function renderQuestion(){
+      const qIdx = qOrder[current];
+      const q = QUESTIONS[qIdx];
+      questionEl.textContent = q.q;
+      optsEl.innerHTML = '';
+      q.options.forEach((opt, idx) =>{
+        const div = document.createElement('div');
+        div.className = 'opt';
+        div.tabIndex = 0;
+        div.setAttribute('data-idx', idx);
+        div.innerHTML = `<strong>${String.fromCharCode(65+idx)}.</strong>&nbsp;<span>${opt}</span>`;
+        div.addEventListener('click', ()=> select(idx));
+        div.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') select(idx); });
+        optsEl.appendChild(div);
+      });
+      qIndexEl.textContent = current + 1;
+    }
+
+    function select(idx){
+      const qIdx = qOrder[current];
+      if(answered[qIdx]) return; // ignore repeat
+      answered[qIdx] = true;
+      const q = QUESTIONS[qIdx];
+      const optionsEls = Array.from(optsEl.children);
+      optionsEls.forEach((el, i)=>{
+        const optI = Number(el.getAttribute('data-idx'));
+        if(optI === q.answer){ el.classList.add('correct'); }
+        if(optI === idx && optI !== q.answer){ el.classList.add('wrong'); }
+        el.style.pointerEvents = 'none';
+      });
+      if(idx === q.answer){ score++; updateScore(); }
+      updateProgress();
+    }
+
+    function updateScore(){ scoreEl.textContent = `${score} / ${QUESTIONS.length}`; }
+
+    function next(){
+      if(current < qOrder.length - 1){ current++; renderQuestion(); }
+      else{ showSummary(); }
+    }
+
+    function showSummary(){
+      const timeTaken = Math.round((Date.now() - startTime)/1000);
+      questionEl.textContent = `Quiz complete — You scored ${score} / ${QUESTIONS.length}`;
+      optsEl.innerHTML = `<div class="small">Time taken: ${formatTime(timeTaken)}</div><div style="height:8px"></div><div class="small">Thanks for trying the Zama Creator Program quiz — share and iterate!</div>`;
+      nextBtn.textContent = 'Restart';
+      nextBtn.onclick = ()=> start();
+    }
+
+    function formatTime(s){
+      const mm = String(Math.floor(s/60)).padStart(2,'0');
+      const ss = String(s%60).padStart(2,'0');
+      return `${mm}:${ss}`;
+    }
+
+    function updateProgress(){
+      const done = answered.filter(Boolean).length;
+      const pct = Math.round((done / QUESTIONS.length) * 100);
+      progressBar.style.width = pct + '%';
+    }
+
+    function restart(){ start(); nextBtn.textContent = 'Next'; nextBtn.onclick = next; }
+
+    function shuffleQuestions(){
+      for(let i=qOrder.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [qOrder[i], qOrder[j]] = [qOrder[j], qOrder[i]];
+      }
+      current = 0; answered.fill(false); score = 0; renderQuestion(); updateScore(); updateProgress();
+    }
+
+    function showAnswers(){
+      // reveal correct answers inline
+      const list = QUESTIONS.map(q=>q.options[q.answer]);
+      alert('Correct answers:\n\n' + list.map((a,i)=>`${i+1}. ${a}`).join('\n'));
+    }
+
+    function updateTimer(){
+      const elapsed = Math.floor((Date.now() - startTime)/1000);
+      timerEl.textContent = formatTime(elapsed);
+      requestAnimationFrame(updateTimer);
+    }
+
+    // wire up
+    nextBtn.addEventListener('click', ()=>{
+      if(nextBtn.textContent === 'Restart'){ restart(); }
+      else{ next(); }
+    });
+    restartBtn.addEventListener('click', ()=> restart());
+    shuffleBtn.addEventListener('click', ()=>{ shuffleQuestions(); });
+    showAnswersBtn.addEventListener('click', ()=> showAnswers());
+
+    // init
+    start();
+  </script>
+</body>
+</html>
